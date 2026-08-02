@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CA Final Nov 2027 — Syllabus Progress Tracker</title>
+
+<!-- PWA / iPhone home-screen app support -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CA Tracker">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<style>
+  :root{
+    --bg:#0f1117;
+    --panel:#171a23;
+    --panel-2:#1e2230;
+    --border:#2a2f3f;
+    --text:#e7e9ee;
+    --muted:#9aa1b2;
+    --accent:#5b8cff;
+    --accent-2:#7ee0b8;
+    --warn:#ffb454;
+    --danger:#ff6b6b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#0f1117 0%,#12141c 100%);
+    color:var(--text);
+    padding-bottom:80px;
+  }
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(15,17,23,0.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+    padding:18px 24px 16px;
+  }
+  .header-inner{max-width:960px;margin:0 auto;}
+  h1{font-size:1.15rem;margin:0 0 2px;font-weight:600;letter-spacing:.2px;}
+  .sub{color:var(--muted);font-size:.82rem;margin-bottom:14px;}
+  .overall-row{display:flex;align-items:center;gap:14px;}
+  .overall-track{
+    flex:1;height:14px;border-radius:99px;background:var(--panel-2);
+    overflow:hidden;border:1px solid var(--border);
+  }
+  .overall-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    width:0%;
+    transition:width .35s ease;
+  }
+  .overall-pct{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.05rem;min-width:58px;text-align:right;}
+  .stats-row{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);}
+  .stats-row b{color:var(--text);}
+  .top-actions{display:flex;gap:10px;margin-top:12px;}
+  button.ghost{
+    background:transparent;border:1px solid var(--border);color:var(--muted);
+    padding:6px 12px;border-radius:8px;font-size:.78rem;cursor:pointer;
+  }
+  button.ghost:hover{border-color:var(--accent);color:var(--text);}
+
+  main{max-width:960px;margin:22px auto;padding:0 24px;}
+
+  .phase-label{
+    font-size:.72rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);
+    margin:28px 0 10px;padding-left:2px;
+  }
+  .phase-label:first-child{margin-top:0;}
+
+  details.section{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    margin-bottom:12px;
+    overflow:hidden;
+  }
+  details.section[open] summary{border-bottom:1px solid var(--border);}
+  summary{
+    cursor:pointer;
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    list-style:none;
+  }
+  summary::-webkit-details-marker{display:none;}
+  .chev{color:var(--muted);transition:transform .2s ease;font-size:.75rem;}
+  details[open] .chev{transform:rotate(90deg);}
+  .sec-title{font-weight:600;font-size:.92rem;flex:1;}
+  .sec-track{width:110px;height:8px;border-radius:99px;background:var(--panel-2);overflow:hidden;border:1px solid var(--border);}
+  .sec-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0%;transition:width .3s ease;}
+  .sec-pct{font-size:.78rem;color:var(--muted);min-width:36px;text-align:right;font-variant-numeric:tabular-nums;}
+
+  .items{padding:6px 10px 12px;}
+  .item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 10px;
+    border-radius:10px;
+  }
+  .item:hover{background:var(--panel-2);}
+  .item.done .item-name{color:var(--accent-2);text-decoration:line-through;text-decoration-color:rgba(126,224,184,.5);}
+  .chk{
+    width:19px;height:19px;flex-shrink:0;accent-color:var(--accent-2);cursor:pointer;
+  }
+  .item-main{flex:1;min-width:0;}
+  .week-tag{
+    font-size:.66rem;color:var(--muted);background:var(--panel-2);
+    border:1px solid var(--border);padding:1px 7px;border-radius:99px;
+    margin-right:8px;white-space:nowrap;display:inline-block;
+  }
+  .item-name{font-size:.87rem;line-height:1.4;}
+  .item-controls{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  input[type=range]{
+    width:110px;accent-color:var(--accent);
+  }
+  .pct-input{
+    width:48px;background:var(--panel-2);border:1px solid var(--border);
+    color:var(--text);border-radius:6px;padding:3px 4px;font-size:.78rem;text-align:center;
+  }
+  .pct-input:focus{outline:1px solid var(--accent);}
+  .pct-sign{font-size:.75rem;color:var(--muted);}
+
+  footer{
+    max-width:960px;margin:20px auto 0;padding:0 24px;color:var(--muted);font-size:.75rem;
+    line-height:1.6;
+  }
+  .save-note{
+    position:fixed;bottom:18px;right:18px;background:var(--panel);border:1px solid var(--border);
+    color:var(--muted);font-size:.75rem;padding:8px 14px;border-radius:99px;opacity:0;
+    transition:opacity .3s ease;pointer-events:none;
+  }
+  .save-note.show{opacity:1;}
+  @media (max-width:600px){
+    input[type=range]{width:70px;}
+    .sec-track{width:60px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>CA Final — Nov 2027 Syllabus Tracker</h1>
+    <div class="sub">Aug 3, 2026 → Nov 2027 · check off chapters or fine-tune with the % slider — the bar above updates live</div>
+    <div class="overall-row">
+      <div class="overall-track"><div class="overall-fill" id="overallFill"></div></div>
+      <div class="overall-pct" id="overallPct">0%</div>
+    </div>
+    <div class="stats-row">
+      <span><b id="doneCount">0</b>/<span id="totalCount">0</span> chapters fully done</span>
+      <span>·</span>
+      <span>Phase 1 (Articleship): <b id="p1Pct">0%</b></span>
+      <span>·</span>
+      <span>Phase 2 (Full-time): <b id="p2Pct">0%</b></span>
+    </div>
+    <div class="top-actions">
+      <button class="ghost" id="expandAll">Expand all</button>
+      <button class="ghost" id="collapseAll">Collapse all</button>
+      <button class="ghost" id="resetAll">Reset all progress</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  Progress is saved automatically as you go. If this file is opened directly in a browser (outside claude.ai), it saves to this browser's local storage on this device only.
+</footer>
+
+<div class="save-note" id="saveNote">Saved</div>
+
+<script>
+// ---------------------------------------------------------------
+// DATA
+// ---------------------------------------------------------------
+const DATA = [
+  { phase:"Phase 1 — Articleship (Aug 2026 – Apr 2027)", id:"fr", title:"Financial Reporting (Weeks 1–15)", items:[
+    ["W1","Conceptual Framework under Ind AS"],
+    ["W1","Ind AS 1 – Presentation of Financial Statements"],
+    ["W1","Division II, Schedule III & Guidance Note"],
+    ["W2","Ind AS 34 – Interim Financial Reporting"],
+    ["W2","Ind AS 7 – Statement of Cash Flows"],
+    ["W2","Ind AS 8 – Accounting Policies, Estimates & Errors"],
+    ["W2","Ind AS 10 – Events after the Reporting Period"],
+    ["W3-4","Ind AS 113 – Fair Value Measurement"],
+    ["W3-4","Ind AS 115 – Revenue from Contracts with Customers"],
+    ["W5","Ind AS 2 – Inventories"],
+    ["W5","Ind AS 16 – Property, Plant and Equipment"],
+    ["W5","Ind AS 23 – Borrowing Costs"],
+    ["W6","Ind AS 116 – Leases"],
+    ["W7","Ind AS 36 – Impairment of Assets"],
+    ["W7","Ind AS 38 – Intangible Assets"],
+    ["W7","Ind AS 40 – Investment Property"],
+    ["W7","Ind AS 105 – Non-current Assets Held for Sale"],
+    ["W8","Ind AS 19 – Employee Benefits"],
+    ["W8","Ind AS 37 – Provisions, Contingent Liabilities & Assets"],
+    ["W9","Ind AS 12 – Income Taxes"],
+    ["W9","Ind AS 21 – Effects of Changes in Foreign Exchange Rates"],
+    ["W10","Ind AS 24 – Related Party Disclosures"],
+    ["W10","Ind AS 33 – Earnings Per Share"],
+    ["W10","Ind AS 108 – Operating Segments"],
+    ["W11","Ind AS 20 – Government Grants"],
+    ["W11","Ind AS 102 – Share Based Payment"],
+    ["W11","Ind AS 41 – Agriculture"],
+    ["W12-13","Ind AS 32 – Financial Instruments: Presentation"],
+    ["W12-13","Ind AS 109 – Classification & Measurement"],
+    ["W12-13","Ind AS 109 – Impairment & Derecognition"],
+    ["W12-13","Ind AS 109 – Hedge Accounting"],
+    ["W12-13","Ind AS 107 – Financial Instruments: Disclosures"],
+    ["W14-15","Ind AS 103 – Business Combinations"],
+    ["W14-15","Ind AS 110 – Consolidated Financial Statements"],
+    ["W14-15","Ind AS 111 – Joint Arrangements"],
+    ["W14-15","Ind AS 27 – Separate Financial Statements"],
+    ["W14-15","Ind AS 28 – Investments in Associates & JVs"],
+    ["W14-15","Ind AS 112 – Disclosure of Interests in Other Entities"],
+    ["W14-15","Ind AS 101 – First-time Adoption of Ind AS"],
+    ["W15","Analysis of Financial Statements (Ind AS based)"],
+    ["W15","Ethics with Accounting Concepts"],
+    ["W15","Technology and Accounting"],
+    ["W15","End-of-subject test paper (timed)"],
+  ]},
+  { phase:"Phase 1 — Articleship (Aug 2026 – Apr 2027)", id:"afm", title:"Advanced Financial Management (Weeks 16–25)", items:[
+    ["W16","Financial Policy and Corporate Strategy"],
+    ["W16","Risk Management (incl. VaR)"],
+    ["W17","Advanced Capital Budgeting Decisions"],
+    ["W18","Security Analysis (Fundamental & Technical)"],
+    ["W19","Security Valuation (Equity/Preference/Debentures)"],
+    ["W20","Portfolio Management"],
+    ["W20","Mutual Funds"],
+    ["W21","Derivatives Analysis and Valuation"],
+    ["W22","Securitization"],
+    ["W22","Foreign Exchange Exposure & Risk Management"],
+    ["W23","International Financial Management"],
+    ["W23","Interest Rate Risk Management"],
+    ["W24","Business Valuation"],
+    ["W25","Mergers, Acquisitions & Corporate Restructuring"],
+    ["W25","Startup Finance"],
+    ["W25","Full mock test"],
+  ]},
+  { phase:"Phase 1 — Articleship (Aug 2026 – Apr 2027)", id:"aaape", title:"Advanced Auditing, Assurance & Professional Ethics (Weeks 26–34)", items:[
+    ["W26","Quality Control (SQC 1, SA 220)"],
+    ["W26","General Auditing Principles & Responsibilities (SA 240/250/260/299/402)"],
+    ["W27","Audit Planning, Strategy & Execution (SA 300/450/520/540/610/620)"],
+    ["W28","Materiality, Risk Assessment & Internal Control (SA 265/330)"],
+    ["W29","Audit Evidence"],
+    ["W29","Completion and Review"],
+    ["W30","Reporting (SA 700/701/705/706/710/720)"],
+    ["W31","Specialised Areas (SA 800/805/810)"],
+    ["W31","Audit-related Services (SRS 4400/4410)"],
+    ["W31","Review of Financial Information (SRE 2400/2410)"],
+    ["W31","Prospective FI & Other Assurance (SAE 3400/3402/3420)"],
+    ["W32","Digital Auditing and Assurance"],
+    ["W32","Group Audits (SA 600, CFS Audit)"],
+    ["W33","Special Features — Audit of Banks & NBFCs"],
+    ["W33","Overview of Audit of Public Sector Undertakings"],
+    ["W33","Internal Audit"],
+    ["W34","Due Diligence, Investigation & Forensic Accounting"],
+    ["W34","Emerging Areas (SDG & ESG Assurance)"],
+    ["W34","Professional Ethics & CA Act 1949"],
+    ["W34","Full mock test"],
+  ]},
+  { phase:"Phase 1 — Articleship (Aug 2026 – Apr 2027)", id:"spom", title:"SPOM — Corporate & Economic Laws (Set A) + SCPM (Set B) — Parallel Track", items:[
+    ["Parallel","Set A: Corporate & Economic Laws — module content"],
+    ["Parallel","Set A: Module test / qualifying attempt"],
+    ["Parallel","Set B: Strategic Cost & Performance Management — module content"],
+    ["Parallel","Set B: Module test / qualifying attempt"],
+  ]},
+  { phase:"Phase 1 — Articleship (Aug 2026 – Apr 2027)", id:"rev1", title:"Revision Round 1 (Weeks 35–39)", items:[
+    ["W35","FR — chapter revision + one past paper"],
+    ["W36","AFM — chapter revision + one past paper"],
+    ["W37","AAAPE — chapter revision + one past paper"],
+    ["W38","RTP/MTP practice — FR, AFM, AAAPE"],
+    ["W39","Targeted revision of weak chapters"],
+  ]},
+  { phase:"Phase 2 — Full-time (May 2027 – Nov 2027)", id:"dt", title:"Direct Tax Laws & International Taxation (Weeks 1–7)", items:[
+    ["W1","General provisions — total income & tax liability"],
+    ["W2","Special tax regimes for companies/entities"],
+    ["W2","Tax planning & optimisation"],
+    ["W3","Deduction, Collection and Recovery of Tax"],
+    ["W3","Income-tax Authorities"],
+    ["W3","Assessment Procedures"],
+    ["W4","Appeals, Revision & Dispute Resolution"],
+    ["W4","Anti-avoidance (undisclosed income, Black Money Act)"],
+    ["W4","Penalties, Offences & Prosecution"],
+    ["W4","Tax Audit & Miscellaneous Provisions"],
+    ["W5","Transfer Pricing"],
+    ["W6","Non-resident Taxation"],
+    ["W6","Double Taxation Relief"],
+    ["W6","Advance Ruling"],
+    ["W7","OECD/UN Model Tax Conventions"],
+    ["W7","BEPS Fundamentals"],
+    ["W7","Application & Interpretation of Tax Treaties"],
+    ["W7","Latest Developments in International Taxation"],
+    ["W7","Full mock test"],
+  ]},
+  { phase:"Phase 2 — Full-time (May 2027 – Nov 2027)", id:"idt", title:"Indirect Tax Laws — GST, Customs & FTP (Weeks 8–13)", items:[
+    ["W8","Levy & Collection (CGST/IGST), Supply, Reverse Charge, Classification, Exemptions"],
+    ["W9","Place, Time and Value of Supply"],
+    ["W9","Input Tax Credit & GST Liability Computation"],
+    ["W10","Registration, Tax Invoice, E-way Bill, Accounts & Records"],
+    ["W10","Returns and Payment of Tax"],
+    ["W10","Refunds"],
+    ["W11","Job Work; Liability in Special Cases"],
+    ["W11","Administration, Assessment & Audit under GST"],
+    ["W11","Inspection, Search, Seizure & Arrest"],
+    ["W11","Demand & Recovery; Offences & Penalties"],
+    ["W11","Appeals, Revision, Advance Ruling, Ethics under GST"],
+    ["W12","Customs — Levy & Types of Duties"],
+    ["W12","Customs — Classification & Valuation"],
+    ["W12","Customs — Import/Export Procedures, Warehousing, Refund"],
+    ["W13","Foreign Trade Policy"],
+    ["W13","Full mock test"],
+  ]},
+  { phase:"Phase 2 — Full-time (May 2027 – Nov 2027)", id:"ibs", title:"Integrated Business Solutions (Weeks 14–15)", items:[
+    ["W14","Multi-disciplinary case study practice"],
+    ["W14","Strategic Management framework refresher"],
+    ["W15","IBS past papers / RTP / MTP practice"],
+  ]},
+  { phase:"Phase 2 — Full-time (May 2027 – Nov 2027)", id:"rev2", title:"Revision Cycle 2 (Weeks 16–21)", items:[
+    ["W16","FR — full revision"],
+    ["W17","AFM — full revision"],
+    ["W18","AAAPE — full revision"],
+    ["W19","DT & International Tax — full revision"],
+    ["W20","IDT — full revision"],
+    ["W21","IBS integration + weakest-paper buffer"],
+  ]},
+  { phase:"Phase 2 — Full-time (May 2027 – Nov 2027)", id:"mock", title:"Mock Test Phase (Weeks 22–25)", items:[
+    ["W22","Full mock — Paper rotation 1"],
+    ["W22","Full mock — Paper rotation 2"],
+    ["W23","Full mock — Paper rotation 3"],
+    ["W23","Full mock — Paper rotation 4"],
+    ["W24","Full mock — Paper rotation 5"],
+    ["W24","Full mock — Paper rotation 6"],
+    ["W25","Mistake review & weak-area log — all papers"],
+  ]},
+  { phase:"Phase 2 — Full-time (May 2027 – Nov 2027)", id:"final", title:"Final Revision Week (Week 26)", items:[
+    ["W26","Final revision — FR"],
+    ["W26","Final revision — AFM"],
+    ["W26","Final revision — AAAPE"],
+    ["W26","Final revision — DT & International Tax"],
+    ["W26","Final revision — IDT"],
+    ["W26","Final revision — IBS"],
+    ["W26","Logistics — admit card, centre, stationery"],
+  ]},
+];
+
+// flatten with ids, keep phase grouping order
+let idCounter = 0;
+DATA.forEach(sec=>{
+  sec.items = sec.items.map(([week,name])=>({ id:"i"+(idCounter++), week, name }));
+});
+
+// ---------------------------------------------------------------
+// STORAGE (works inside claude.ai artifacts AND as a standalone local file)
+// ---------------------------------------------------------------
+const STORAGE_KEY = "ca_final_nov2027_progress";
+let progress = {}; // { itemId: {done:bool, pct:number} }
+
+async function loadProgress(){
+  try{
+    if (window.storage){
+      const res = await window.storage.get(STORAGE_KEY, false);
+      if (res && res.value) return JSON.parse(res.value);
+      return {};
+    }
+  }catch(e){ /* key not found yet, fall through */ }
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+
+let saveTimer = null;
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveProgress, 400);
+}
+async function saveProgress(){
+  const json = JSON.stringify(progress);
+  try{
+    if (window.storage){
+      const result = await window.storage.set(STORAGE_KEY, json, false);
+      if (!result) throw new Error("storage.set returned null");
+      flashSaved();
+      return;
+    }
+  }catch(e){ /* fall back below */ }
+  try{
+    localStorage.setItem(STORAGE_KEY, json);
+    flashSaved();
+  }catch(e){ console.error("Could not save progress:", e); }
+}
+function flashSaved(){
+  const el = document.getElementById("saveNote");
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.classList.remove("show"), 900);
+}
+
+// ---------------------------------------------------------------
+// RENDER
+// ---------------------------------------------------------------
+const app = document.getElementById("app");
+
+function render(){
+  app.innerHTML = "";
+  let lastPhase = null;
+  DATA.forEach(sec=>{
+    if (sec.phase !== lastPhase){
+      const label = document.createElement("div");
+      label.className = "phase-label";
+      label.textContent = sec.phase;
+      app.appendChild(label);
+      lastPhase = sec.phase;
+    }
+    const details = document.createElement("details");
+    details.className = "section";
+    details.open = false;
+
+    const summary = document.createElement("summary");
+    summary.innerHTML = `
+      <span class="chev">▶</span>
+      <span class="sec-title">${sec.title}</span>
+      <div class="sec-track"><div class="sec-fill" id="fill-${sec.id}"></div></div>
+      <span class="sec-pct" id="pct-${sec.id}">0%</span>
+    `;
+    details.appendChild(summary);
+
+    const itemsWrap = document.createElement("div");
+    itemsWrap.className = "items";
+
+    sec.items.forEach(item=>{
+      const row = document.createElement("div");
+      row.className = "item";
+      row.id = "row-" + item.id;
+      row.innerHTML = `
+        <input type="checkbox" class="chk" data-id="${item.id}">
+        <div class="item-main">
+          <span class="week-tag">${item.week}</span>
+          <span class="item-name">${item.name}</span>
+        </div>
+        <div class="item-controls">
+          <input type="range" min="0" max="100" step="5" data-id="${item.id}" class="range">
+          <input type="number" min="0" max="100" data-id="${item.id}" class="pct-input">
+          <span class="pct-sign">%</span>
+        </div>
+      `;
+      itemsWrap.appendChild(row);
+    });
+
+    details.appendChild(itemsWrap);
+    app.appendChild(details);
+  });
+
+  // wire up events
+  document.querySelectorAll(".chk").forEach(el=>{
+    el.addEventListener("change", e=>{
+      const id = e.target.dataset.id;
+      setItemPct(id, e.target.checked ? 100 : 0);
+    });
+  });
+  document.querySelectorAll(".range").forEach(el=>{
+    el.addEventListener("input", e=>{
+      const id = e.target.dataset.id;
+      setItemPct(id, parseInt(e.target.value, 10));
+    });
+  });
+  document.querySelectorAll(".pct-input").forEach(el=>{
+    el.addEventListener("change", e=>{
+      const id = e.target.dataset.id;
+      let v = parseInt(e.target.value, 10);
+      if (isNaN(v)) v = 0;
+      v = Math.max(0, Math.min(100, v));
+      setItemPct(id, v);
+    });
+  });
+
+  syncAllUI();
+}
+
+function setItemPct(id, pct){
+  progress[id] = { done: pct >= 100, pct: pct };
+  syncItemUI(id);
+  recomputeStats();
+  scheduleSave();
+}
+
+function syncItemUI(id){
+  const p = progress[id] || { done:false, pct:0 };
+  const row = document.getElementById("row-" + id);
+  if (!row) return;
+  row.classList.toggle("done", p.pct >= 100);
+  row.querySelector(".chk").checked = p.pct >= 100;
+  row.querySelector(".range").value = p.pct;
+  row.querySelector(".pct-input").value = p.pct;
+}
+
+function syncAllUI(){
+  DATA.forEach(sec=> sec.items.forEach(item=> syncItemUI(item.id)));
+  recomputeStats();
+}
+
+function recomputeStats(){
+  let totalPct = 0, totalItems = 0, doneCount = 0;
+  let p1Total = 0, p1Count = 0, p2Total = 0, p2Count = 0;
+
+  DATA.forEach(sec=>{
+    let secTotal = 0;
+    sec.items.forEach(item=>{
+      const p = (progress[item.id] || {pct:0}).pct;
+      secTotal += p;
+      totalPct += p;
+      totalItems++;
+      if (p >= 100) doneCount++;
+      if (sec.phase.startsWith("Phase 1")){ p1Total += p; p1Count++; }
+      else { p2Total += p; p2Count++; }
+    });
+    const secAvg = sec.items.length ? Math.round(secTotal / sec.items.length) : 0;
+    const fill = document.getElementById("fill-"+sec.id);
+    const pctEl = document.getElementById("pct-"+sec.id);
+    if (fill) fill.style.width = secAvg + "%";
+    if (pctEl) pctEl.textContent = secAvg + "%";
+  });
+
+  const overallAvg = totalItems ? Math.round(totalPct / totalItems) : 0;
+  document.getElementById("overallFill").style.width = overallAvg + "%";
+  document.getElementById("overallPct").textContent = overallAvg + "%";
+  document.getElementById("doneCount").textContent = doneCount;
+  document.getElementById("totalCount").textContent = totalItems;
+  document.getElementById("p1Pct").textContent = (p1Count ? Math.round(p1Total/p1Count) : 0) + "%";
+  document.getElementById("p2Pct").textContent = (p2Count ? Math.round(p2Total/p2Count) : 0) + "%";
+}
+
+// ---------------------------------------------------------------
+// TOP ACTIONS
+// ---------------------------------------------------------------
+document.getElementById("expandAll").addEventListener("click", ()=>{
+  document.querySelectorAll("details.section").forEach(d=> d.open = true);
+});
+document.getElementById("collapseAll").addEventListener("click", ()=>{
+  document.querySelectorAll("details.section").forEach(d=> d.open = false);
+});
+document.getElementById("resetAll").addEventListener("click", ()=>{
+  if (!confirm("Reset ALL progress? This cannot be undone.")) return;
+  progress = {};
+  DATA.forEach(sec=> sec.items.forEach(item=> syncItemUI(item.id)));
+  recomputeStats();
+  saveProgress();
+});
+
+// ---------------------------------------------------------------
+// INIT
+// ---------------------------------------------------------------
+(async function init(){
+  render();
+  progress = await loadProgress();
+  syncAllUI();
+})();
+
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{ /* fine if this fails, e.g. local file:// */ });
+  });
+}
+</script>
+</body>
+</html>
